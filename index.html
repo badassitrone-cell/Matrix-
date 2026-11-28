@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Matrix</title>
+<meta name="theme-color" content="#06070c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--bg:#06070c;--ink:#e8ecf4;--dim:#8b93a7;--ember:#ff6a3d;--ice:#6fd8ff;--glass:rgba(255,255,255,.045);--line:rgba(255,255,255,.1);--ok:#5ce6a8;--bad:#ff5c7a;
+--d:'Chakra Petch',system-ui,sans-serif;--b:'IBM Plex Sans',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--b);display:grid;grid-template-columns:92px 1fr;overflow:hidden;
+background-image:radial-gradient(60% 50% at 85% 0%,rgba(255,106,61,.16),transparent 70%),radial-gradient(50% 50% at 0% 100%,rgba(111,216,255,.10),transparent 70%),linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:auto,auto,44px 44px,44px 44px}
+nav{display:flex;flex-direction:column;gap:6px;padding:18px 10px;border-right:1px solid var(--line);background:rgba(8,10,16,.6);backdrop-filter:blur(18px)}
+.logo{font:700 13px var(--d);color:var(--ember);text-align:center;letter-spacing:.14em;margin-bottom:14px}
+nav button{background:none;border:1px solid transparent;color:var(--dim);border-radius:12px;padding:10px 4px;font:600 12px var(--d);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:.2s}
+nav button span{font-size:19px}nav button:hover{color:var(--ink)}
+nav button.on{color:var(--ember);background:rgba(255,106,61,.1);border-color:rgba(255,106,61,.35);box-shadow:0 0 18px rgba(255,106,61,.2)}
+.wrap{display:flex;flex-direction:column;min-width:0;height:100%}
+header{display:flex;align-items:center;gap:12px;padding:16px 26px;border-bottom:1px solid var(--line)}
+header h1{font:700 22px var(--d);flex:1;letter-spacing:.02em}
+.pill{font:600 12px var(--d);padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--glass);color:var(--dim)}
+.pill.ok{color:var(--ok);border-color:rgba(92,230,168,.4)}.pill.bad{color:var(--bad);border-color:rgba(255,92,122,.4)}
+main{flex:1;overflow:auto;padding:24px 26px 40px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:18px;backdrop-filter:blur(16px);box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:16px}
+.stat b{display:block;font:700 34px var(--d);color:var(--ice)}.stat small{color:var(--dim)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,textarea,select{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px 12px;font:inherit;min-width:0}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--ice);outline-offset:1px}
+input,textarea{flex:1;width:100%}textarea{min-height:90px;resize:vertical;margin-top:10px}
+.btn{background:var(--ember);color:#150804;border:0;border-radius:10px;padding:10px 16px;font:700 14px var(--d);cursor:pointer}
+.btn.alt{background:var(--glass);color:var(--ink);border:1px solid var(--line)}.btn.on{background:var(--ice);color:#04141c}
+#bptt{touch-action:none;user-select:none;-webkit-user-select:none}
+.item{display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.item.done .grow{text-decoration:line-through;color:var(--dim)}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}.num{color:var(--dim);font:600 12px var(--d);width:18px}
+.chk{width:26px;height:26px;border-radius:8px;border:1px solid var(--ice);background:none;color:var(--ice);cursor:pointer}
+.x,.sm{background:none;border:0;color:var(--dim);cursor:pointer;font:600 12px var(--d);padding:6px}.x:hover{color:var(--bad)}.sm:hover{color:var(--ice)}
+.pri{border:1px solid var(--line);background:none;border-radius:99px;font:600 11px var(--d);padding:3px 10px;cursor:pointer;color:var(--dim)}
+.pri.high{color:var(--ember);border-color:var(--ember)}.pri.medium{color:var(--ice);border-color:var(--ice)}
+.note h4{font:600 16px var(--d)}.note p{color:var(--dim);white-space:pre-wrap;margin-top:4px}
+.empty{color:var(--dim);padding:20px 4px}
+h3{font:600 15px var(--d);margin-bottom:10px;color:var(--dim)}
+.hero{display:flex;align-items:center;gap:26px;flex-wrap:wrap}.hero h2{font:700 30px var(--d)}.hero p{color:var(--dim);max-width:44ch}
+.orb{width:150px;height:150px;position:relative;flex:none}
+.orb i{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(111,216,255,.5);animation:spin 22s linear infinite}
+.orb i:nth-child(2){inset:14px;border:2px solid transparent;border-top-color:var(--ember);border-bottom-color:var(--ember);animation-duration:7s;animation-direction:reverse}
+.orb i:nth-child(3){inset:30px;border:1px dotted var(--ice);animation-duration:14s}
+.orb b{position:absolute;inset:48px;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--ice) 35%,rgba(111,216,255,.1) 75%);box-shadow:0 0 40px rgba(111,216,255,.6);transition:.3s}
+body[data-vs=awake] .orb b,body[data-vs=listening] .orb b{animation:beat 1.4s ease-in-out infinite}
+body[data-vs=awake] .orb b{background:radial-gradient(circle,#fff 0,var(--ember) 35%,rgba(255,106,61,.1) 75%);box-shadow:0 0 50px rgba(255,106,61,.8)}
+body[data-vs=speaking] .orb b{animation:beat .5s ease-in-out infinite;box-shadow:0 0 60px rgba(111,216,255,.9)}
+body[data-vs=off] .orb b{filter:grayscale(1) brightness(.5);box-shadow:none}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes beat{50%{transform:scale(1.22)}}
+.live{min-height:24px;color:var(--ice);font:italic 15px var(--b);margin-top:12px}
+.hist{display:grid;gap:8px;max-height:46vh;overflow:auto}.hist div{font-size:14px}.hist .y{color:var(--ink)}.hist .j{color:var(--ember)}
+#toast{position:fixed;right:20px;bottom:20px;background:#12151f;border:1px solid var(--ember);padding:10px 16px;border-radius:12px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;max-width:80vw;z-index:9}
+#toast.on{opacity:1;transform:none}
+label{display:block;margin:12px 0 4px;color:var(--dim);font-size:13px}.help{color:var(--dim);font-size:13px;margin-top:8px}code{color:var(--ice)}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:1fr auto}
+nav{order:2;flex-direction:row;justify-content:space-around;border:0;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}.logo{display:none}
+nav button{flex:1;font-size:11px;padding:6px 2px}header{padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px}main{padding:16px}.orb{width:120px;height:120px}.orb b{inset:38px}.orb i:nth-child(2){inset:11px}.orb i:nth-child(3){inset:24px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<nav>
+<div class="logo">MATRIX</div>
+<button data-v="home"><span>◈</span>Home</button>
+<button data-v="memory"><span>✎</span>Memory</button>
+<button data-v="tasks"><span>✓</span>Tasks</button>
+<button data-v="voice"><span>◉</span>Voice</button>
+<button data-v="settings"><span>⚙</span>Settings</button>
+</nav>
+<div class="wrap">
+<header><h1 id="title">Home</h1><span class="pill" id="sync">Not connected</span><button class="btn" id="auth">Connect Drive</button></header>
+<main id="main"></main>
+</div>
+<video id="cam" playsinline muted style="display:none;position:fixed;right:12px;bottom:84px;width:110px;border-radius:12px;border:1px solid var(--ember);transform:scaleX(-1);z-index:8;opacity:.85"></video>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5),FILE='jarvis_data.json',AWAKE_MS=8000;
+const blank=()=>({notes:[],tasks:[],research:[],settings:{speak:true,rate:1,wake:'matrix'},conversations:[]});
+let DB=blank(),token=null,tokenClient=null,fileId=null,view='home',saveT,editing=null,query='',always=false,awake=false,speaking=false,ptt=false,awakeT,recOn=false,rec,toastT;
+const wk=()=>(DB.settings.wake||'matrix').trim().toLowerCase(),cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+/* ---------- Memory (Drive-backed jarvis_data.json) ---------- */
+function addMemory(c,item){item.id=uid();item.created=Date.now();DB[c].unshift(item);queueSave();return item}
+function editMemory(c,id,p){const i=DB[c].find(x=>x.id===id);if(i){Object.assign(i,p,{updated:Date.now()});queueSave()}return i}
+function deleteMemory(c,id){DB[c]=DB[c].filter(x=>x.id!==id);queueSave()}
+function queueSave(){setSync('pending');clearTimeout(saveT);saveT=setTimeout(saveMemory,900)}
+async function drive(url,o={}){o.headers={...o.headers,Authorization:'Bearer '+token};const r=await fetch(url,o);
+ if(r.status===401){token=null;setAuth();throw new Error('Drive session expired. Reconnect Drive.')}
+ if(!r.ok)throw new Error('Drive error '+r.status);return r}
+async function saveMemory(){if(!token){setSync('local');return}
+ try{setSync('saving');const body=JSON.stringify(DB);
+  if(fileId)await drive(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body});
+  else{const b='mx'+uid(),meta=JSON.stringify({name:FILE,mimeType:'application/json'});
+   const r=await drive('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},
+   body:`--${b}\r\nContent-Type: application/json\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`});fileId=(await r.json()).id}
+  setSync('saved')}catch(e){setSync('error');toast(e.message)}}
+async function loadMemory(){try{setSync('loading');
+ const q=encodeURIComponent(`name='${FILE}' and trashed=false`);
+ const r=await(await drive(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)`)).json();
+ if(r.files.length){fileId=r.files[0].id;const d=await(await drive(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`)).json();
+  DB=Object.assign(blank(),d);DB.settings=Object.assign(blank().settings,d.settings||{}); // merge so older files keep sane defaults
+  setSync('saved');toast('Memory loaded from Drive')}
+ else await saveMemory();render()}catch(e){setSync('error');toast(e.message)}}
+
+/* ---------- Google auth ---------- */
+function signIn(){const id=localStorage.getItem('mx_cid');
+ if(!id){toast('Add your Google Client ID in Settings first');go('settings');return}
+ if(!window.google){toast('Google sign-in is still loading. Try again.');return}
+ tokenClient=google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/drive.file',
+  callback:r=>{if(r.error){toast('Sign-in failed: '+r.error);return}token=r.access_token;setAuth();loadMemory()}});
+ tokenClient.requestAccessToken({prompt:token?'':'consent'})}
+function signOut(){if(token&&window.google)google.accounts.oauth2.revoke(token);token=null;fileId=null;setAuth();setSync('local')}
+function setAuth(){$('#auth').textContent=token?'Disconnect':'Connect Drive';if(!token)setSync('none')}
+$('#auth').onclick=()=>token?signOut():signIn();
+function setSync(s){const p=$('#sync'),m={none:['Not connected',''],local:['Not saved to Drive','bad'],pending:['Unsaved changes',''],saving:['Saving…',''],loading:['Loading…',''],saved:['Synced to Drive','ok'],error:['Sync error','bad']}[s];
+ p.textContent=m[0];p.className='pill '+m[1]}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3500)}
+
+/* ---------- Voice ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const ALIAS={matrix:'matrix|metrics|matrics'}; // common mishearings
+const wakeRe=()=>new RegExp('\\b(?:'+(ALIAS[wk()]||wk().replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))+')\\b[\\s,.:!-]*','i');
+function mk(){const r=new SR();r.continuous=true;r.interimResults=true;r.lang='en-US';
+ r.onstart=()=>{recOn=true;paintVoice()};
+ r.onend=()=>{recOn=false;ptt=false;paintVoice();if(always||awake)setTimeout(startRec,300)};
+ r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){always=false;awake=false;ptt=false;toast('Microphone blocked. Allow mic access in your browser.')}};
+ r.onresult=e=>{if(speaking)return; // ignore our own voice
+  for(let i=e.resultIndex;i<e.results.length;i++){const R=e.results[i],t=R[0].transcript.trim();
+  if($('#live'))$('#live').textContent=t;if(R.isFinal)heard(t)}};return r}
+function startRec(){if(!SR){toast('Speech recognition needs Chrome, Edge or Safari');return}if(recOn)return;rec=rec||mk();try{rec.start()}catch(e){}}
+function armAwake(){clearTimeout(awakeT);awakeT=setTimeout(()=>{awake=false;if(!always&&rec&&!ptt)rec.stop();paintVoice()},AWAKE_MS)}
+function heard(t){if(ptt){run(t);return}
+ const m=t.match(wakeRe());
+ if(m){const cmd=t.slice(m.index+m[0].length).trim();
+  if(cmd)run(cmd);else{awake=true;clearTimeout(awakeT);paintVoice();say('Yes?',armAwake)}} // 8s window starts after "Yes?" finishes
+ else if(awake)run(t)}
+/* hold-to-talk */
+function pttDown(e){e.preventDefault();ptt=true;$('#bptt').classList.add('on');if(recOn){} else startRec();paintVoice()}
+function pttUp(){if(!ptt)return;$('#bptt').classList.remove('on');setTimeout(()=>{if(!always&&rec)rec.stop();else ptt=false},400)}
+function say(t,cb){if(!DB.settings.speak||!window.speechSynthesis){cb&&cb();return}speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices();u.rate=DB.settings.rate||1;
+ u.voice=v.find(x=>/daniel|uk english male|google uk english male/i.test(x.name))||v.find(x=>x.lang==='en-GB')||null;
+ speaking=true;paintVoice();
+ const end=()=>setTimeout(()=>{speaking=false;paintVoice();cb&&cb()},350);u.onend=u.onerror=end;speechSynthesis.speak(u)}
+function vstate(){return !SR?'off':speaking?'speaking':awake?'awake':((always||ptt)&&recOn)?'listening':'off'}
+function paintVoice(){const s=vstate();document.body.dataset.vs=s;const p=$('#vpill');
+ if(p)p.textContent={speaking:'Speaking',awake:'Awake: say your command',listening:ptt?'Listening…':'Standby: say “'+cap(wk())+'”',off:SR?'Mic off':'Voice not supported here'}[s];
+ const b=(id,on)=>$(id)&&$(id).classList.toggle('on',on);b('#bmic',always);b('#bgest',Gest.on);b('#bmute',!DB.settings.speak)}
+
+/* ---------- Gestures: camera motion tracking, no libraries ---------- */
+// Swipe a hand across the camera view: left/right = change section, up = start listening, down = stop listening, wave = wake the assistant.
+const Gest={on:false,stream:null,prev:null,buf:[],last:0,timer:0,cv:null,
+ async start(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Camera needs HTTPS and a modern browser');return}
+  try{Gest.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:320,height:240},audio:false});
+   const v=$('#cam');v.srcObject=Gest.stream;await v.play();v.style.display='block';Gest.on=true;Gest.prev=null;Gest.buf=[];
+   Gest.timer=setInterval(Gest.tick,70);toast('Gestures on. Swipe or wave in front of the camera.')}
+  catch(e){toast('Camera blocked. Allow camera access in your browser.')}paintVoice()},
+ stop(){clearInterval(Gest.timer);if(Gest.stream)Gest.stream.getTracks().forEach(t=>t.stop());$('#cam').style.display='none';Gest.on=false;paintVoice()},
+ tick(){const v=$('#cam');if(!v.videoWidth)return;const c=Gest.cv||(Gest.cv=document.createElement('canvas'));c.width=80;c.height=60;
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,80,60);const d=x.getImageData(0,0,80,60).data,g=new Uint8Array(4800);
+  for(let i=0;i<4800;i++)g[i]=(d[i*4]+d[i*4+1]+d[i*4+2])/3;
+  if(Gest.prev){let n=0,sx=0,sy=0;for(let i=0;i<4800;i++)if(Math.abs(g[i]-Gest.prev[i])>30){n++;sx+=i%80;sy+=(i/80|0)}
+   const now=Date.now();Gest.buf=Gest.buf.filter(p=>now-p.t<900);
+   if(n>150)Gest.buf.push({t:now,x:1-sx/n/80,y:sy/n/60}); // x mirrored so your right is "right"
+   Gest.read(now)}Gest.prev=g},
+ read(now){const b=Gest.buf;if(b.length<5||now-Gest.last<1100)return;let rev=0,dir=0;
+  for(let i=1;i<b.length;i++){const dx=b[i].x-b[i-1].x;if(Math.abs(dx)>.04){const s=dx>0?1:-1;if(dir&&s!==dir)rev++;dir=s}}
+  const e=b[b.length-1],f=b[0],dx=e.x-f.x,dy=e.y-f.y;let a=null;
+  if(rev>=3)a='wave';
+  else if(rev<=1&&Math.abs(dx)>.35&&Math.abs(dx)>1.6*Math.abs(dy))a=dx>0?'right':'left';
+  else if(rev<=1&&Math.abs(dy)>.35&&Math.abs(dy)>1.6*Math.abs(dx))a=dy<0?'up':'down';
+  if(a){Gest.last=now;Gest.buf=[];Gest.act(a)}},
+ act(a){const order=['home','memory','tasks','voice','settings'];toast('Gesture: '+a);
+  if(a==='wave'){awake=true;clearTimeout(awakeT);startRec();paintVoice();say('Yes?',armAwake)}
+  else if(a==='left'||a==='right')go(order[(order.indexOf(view)+(a==='right'?1:4))%5]);
+  else if(a==='up'){always=true;startRec();paintVoice()}
+  else{always=false;if(rec)rec.stop();paintVoice()}}};
+
+/* ---------- Commands ---------- */
+const W={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,first:1,second:2,third:3,last:1,latest:1};
+const num=s=>W[(s||'').toLowerCase()]||parseInt(s)||0;
+const rank={high:0,medium:1,low:2};
+const sortedTasks=()=>[...DB.tasks].sort((a,b)=>(a.done-b.done)||(rank[a.priority]-rank[b.priority])||(b.created-a.created));
+const title=t=>t.split(/\s+/).slice(0,6).join(' ');
+function run(raw){const s=raw.trim().replace(/[.!?]+$/,''),out=route(s);
+ DB.conversations.push({id:uid(),t:Date.now(),you:s,jarvis:out});DB.conversations=DB.conversations.slice(-200);queueSave();say(out);
+ if(['voice','home'].includes(view))render();
+ if(awake){awake=false;clearTimeout(awakeT);if(!always&&rec&&!ptt)rec.stop()}paintVoice()}
+function route(s){let m;const t=re=>(m=s.match(re));
+ if(t(/^(?:save|add|create|take|make|new)(?: me)?(?: a)? note(?: (?:that|about|saying))?[:,]?\s*(.*)$/i)||t(/^note[:,]?\s+(.+)$/i)){
+  if(!m[1])return'What should the note say?';addMemory('notes',{title:title(m[1]),body:m[1]});go('memory');return'I have saved your note.'}
+ if(t(/^(?:search|find)(?: my)?(?: notes?)?(?: for)?\s+(.+)$/i)){query=m[1];go('memory');const n=notesFiltered().length;return n?`I found ${n} matching ${n>1?'notes':'note'}.`:'I found no matching notes.'}
+ if(t(/^(?:show|list|open|read)(?: me)?(?: my| all)? notes?$/i)){query='';go('memory');const n=DB.notes.length;return n?`You have ${n} ${n>1?'notes':'note'}. The latest is: ${DB.notes[0].title}.`:'You have no notes yet.'}
+ if(t(/^(?:delete|remove) note (\w+)$/i)){const n=DB.notes[num(m[1])-1];if(!n)return'I could not find that note.';deleteMemory('notes',n.id);render();return'Note deleted.'}
+ if(t(/^(?:show|list|open|read)(?: me)?(?: my| all)? tasks?$/i)){go('tasks');const o=DB.tasks.filter(x=>!x.done).length;return o?`You have ${o} open ${o>1?'tasks':'task'}.`:'You have no open tasks.'}
+ if(t(/^(?:add|create|new)(?: a| me a)?(?: (high|medium|low)[- ]priority)? task(?: (?:to|that|called))?[:,]?\s*(.*)$/i)){
+  let p=(m[1]||'').toLowerCase(),txt=m[2];const q=txt.match(/\b(?:with )?(high|medium|low) priority$/i);if(q){p=q[1].toLowerCase();txt=txt.replace(q[0],'').trim()}
+  if(!txt)return'What is the task?';addMemory('tasks',{title:txt,done:false,priority:p||'medium'});go('tasks');return`Task added${p?', '+p+' priority':''}.`}
+ if(t(/^(?:complete|finish|mark)(?: task)? (\w+)(?: (?:as )?(?:done|complete))?$/i)||t(/^task (\w+) (?:done|complete)$/i)){const k=sortedTasks()[num(m[1])-1];if(!k)return'I could not find that task.';editMemory('tasks',k.id,{done:true});render();return'Task completed.'}
+ if(t(/^(?:delete|remove) task (\w+)$/i)){const k=sortedTasks()[num(m[1])-1];if(!k)return'I could not find that task.';deleteMemory('tasks',k.id);render();return'Task deleted.'}
+ if(t(/^(?:set )?(?:priority of )?task (\w+)(?: priority)?(?: to)? (high|medium|low)$/i)||t(/^(?:set )?priority (?:of )?task (\w+) (?:to )?(high|medium|low)$/i)){const k=sortedTasks()[num(m[1])-1];if(!k)return'I could not find that task.';editMemory('tasks',k.id,{priority:m[2].toLowerCase()});render();return`Task ${num(m[1])} is now ${m[2].toLowerCase()} priority.`}
+ if(t(/^(?:go to|open|show)(?: the)? (home|memory|tasks|voice|settings)(?: page| section)?$/i)){go(m[1].toLowerCase());return`Opening ${m[1].toLowerCase()}.`}
+ if(/^(?:mute|be quiet)$/i.test(s)){DB.settings.speak=false;queueSave();paintVoice();return'Muted.'}
+ if(/^unmute$/i.test(s)){DB.settings.speak=true;queueSave();paintVoice();return'Voice is back on.'}
+ if(/^(?:hello|hi|hey)$/i.test(s))return'At your service.';
+ if(/what(?:'s| is) the time|what time is it/i.test(s))return'It is '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.';
+ if(/^help$/i.test(s))return'Try: save note, show notes, search notes, delete note 1, add task, complete task 1, delete task 1, mute, or unmute.';
+ return'I did not catch a command. Say help for options.'}
+
+/* ---------- Views ---------- */
+const TITLES={home:'Home',memory:'Memory',tasks:'Tasks',voice:'Voice console',settings:'Settings'};
+const orb='<div class="orb"><i></i><i></i><i></i><b></b></div>';
+const notesFiltered=()=>DB.notes.filter(n=>(n.title+' '+n.body).toLowerCase().includes(query.toLowerCase()));
+const histHTML=n=>[...DB.conversations].slice(-n).reverse().map(c=>`<div><div class="y">You: ${esc(c.you)}</div><div class="j">${esc(cap(wk()))}: ${esc(c.jarvis)}</div></div>`).join('')||`<p class="empty">No commands yet. Say “${esc(cap(wk()))}, save note blockchain idea”.</p>`;
+const noteList=()=>notesFiltered().map(n=>`<div class="item note"><span class="num">${DB.notes.indexOf(n)+1}</span><div class="grow"><h4>${esc(n.title||'Untitled')}</h4><p>${esc(n.body)}</p></div><button class="sm" data-a="nedit" data-id="${n.id}">Edit</button><button class="x" data-a="ndel" data-id="${n.id}">Delete</button></div>`).join('')||'<p class="empty">No notes found.</p>';
+const V={
+home:()=>{const h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+ return`<div class="card hero">${orb}<div><h2>${g}.</h2><p>Matrix is online. Turn on the mic in the Voice console and say “${esc(cap(wk()))}”, or type a command there.</p></div></div>
+ <div class="grid"><div class="card stat"><b>${DB.notes.length}</b><small>Notes</small></div><div class="card stat"><b>${DB.tasks.filter(t=>!t.done).length}</b><small>Open tasks</small></div><div class="card stat"><b>${DB.conversations.length}</b><small>Commands</small></div></div>
+ <div class="card"><h3>Recent activity</h3><div class="hist">${histHTML(4)}</div></div>`},
+memory:()=>`<div class="card"><h3>${editing?'Edit note':'New note'}</h3><input id="nt" placeholder="Title"><textarea id="nb" placeholder="Write your note"></textarea>
+ <div class="row" style="margin-top:10px"><button class="btn" id="nsave">${editing?'Update note':'Save note'}</button>${editing?'<button class="btn alt" id="ncancel">Cancel</button>':''}</div></div>
+ <div class="row" style="margin-bottom:12px"><input id="nq" placeholder="Search notes" value="${esc(query)}"></div><div id="nlist">${noteList()}</div>
+ <p class="help">Stored in <code>${FILE}</code>: ${DB.notes.length} notes · ${DB.tasks.length} tasks · ${DB.research.length} research · ${DB.conversations.length} conversations</p>`,
+tasks:()=>`<div class="card"><div class="row"><input id="tin" placeholder="Add a task"><select id="tpr"><option value="medium">Medium</option><option value="high">High</option><option value="low">Low</option></select><button class="btn" id="tadd">Add task</button></div></div>
+ ${sortedTasks().map((t,i)=>`<div class="item ${t.done?'done':''}"><button class="chk" aria-label="Complete" data-a="tdone" data-id="${t.id}">${t.done?'✓':''}</button><span class="num">${i+1}</span><div class="grow">${esc(t.title)}</div><button class="pri ${t.priority}" data-a="tpri" data-id="${t.id}">${t.priority}</button><button class="x" data-a="tdel" data-id="${t.id}">Delete</button></div>`).join('')||`<p class="empty">No tasks yet. Add one above or say “${esc(cap(wk()))}, add task buy milk”.</p>`}`,
+voice:()=>`<div class="card hero">${orb}<div><h2 id="vpill"></h2><div class="row" style="margin-top:12px"><button class="btn alt" id="bmic">Listening</button><button class="btn alt" id="bptt">Hold to talk</button><button class="btn alt" id="bmute">Mute voice</button><button class="btn alt" id="bgest">Gestures</button></div><div class="live" id="live"></div></div></div>
+ <div class="card"><div class="row"><input id="cin" placeholder="Type a command, e.g. add task call Sam"><button class="btn" id="cgo">Run</button></div></div>
+ <div class="card"><h3>Command history</h3><div class="hist">${histHTML(40)}</div></div>`,
+settings:()=>`<div class="card"><h3>Google Drive</h3><label for="cid">OAuth Client ID</label><input id="cid" value="${esc(localStorage.getItem('mx_cid')||'')}" placeholder="xxxx.apps.googleusercontent.com"><div class="row" style="margin-top:10px"><button class="btn" id="csave">Save Client ID</button></div>
+ <p class="help">Create a Web OAuth client in Google Cloud Console, enable the Drive API, and add this page’s origin (https or localhost) as an authorized JavaScript origin.</p></div>
+ <div class="card"><h3>Voice</h3><label for="wk">Wake word</label><div class="row"><input id="wk" value="${esc(wk())}"><button class="btn" id="wksave">Save</button></div>
+ <label><input type="checkbox" id="sp" ${DB.settings.speak?'checked':''} style="width:auto"> Spoken responses</label><label for="rt">Speech rate</label><input type="range" id="rt" min=".7" max="1.5" step=".1" value="${DB.settings.rate}"></div>
+ <div class="card"><h3>Data</h3><div class="row"><button class="btn alt" id="reload">Reload from Drive</button><button class="btn alt" id="dl">Download backup</button></div></div>`};
+const bind={
+memory:()=>{$('#nsave').onclick=()=>{const t=$('#nt').value.trim(),b=$('#nb').value.trim();if(!t&&!b)return;
+  if(editing){editMemory('notes',editing,{title:t||title(b),body:b});editing=null}else addMemory('notes',{title:t||title(b),body:b});render()};
+  if($('#ncancel'))$('#ncancel').onclick=()=>{editing=null;render()};
+  if(editing){const n=DB.notes.find(x=>x.id===editing);$('#nt').value=n.title;$('#nb').value=n.body}
+  $('#nq').oninput=e=>{query=e.target.value;$('#nlist').innerHTML=noteList()}},
+tasks:()=>{const add=()=>{const v=$('#tin').value.trim();if(!v)return;addMemory('tasks',{title:v,done:false,priority:$('#tpr').value});render()};$('#tadd').onclick=add;$('#tin').onkeydown=e=>e.key==='Enter'&&add()},
+voice:()=>{$('#bgest').onclick=()=>Gest.on?Gest.stop():Gest.start();$('#bmic').onclick=()=>{always=!always;always?startRec():rec&&rec.stop();paintVoice()};
+  const b=$('#bptt');b.addEventListener('pointerdown',pttDown);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,pttUp));b.addEventListener('contextmenu',e=>e.preventDefault());
+  $('#bmute').onclick=()=>{DB.settings.speak=!DB.settings.speak;if(!DB.settings.speak)speechSynthesis.cancel();queueSave();paintVoice()};
+  const go=()=>{const v=$('#cin').value.trim();if(v){$('#cin').value='';run(v)}};$('#cgo').onclick=go;$('#cin').onkeydown=e=>e.key==='Enter'&&go()},
+settings:()=>{$('#csave').onclick=()=>{localStorage.setItem('mx_cid',$('#cid').value.trim());toast('Client ID saved')};
+  $('#wksave').onclick=()=>{const v=$('#wk').value.trim().toLowerCase();if(!v)return toast('Wake word cannot be empty');DB.settings.wake=v;queueSave();toast('Wake word set to “'+v+'”')};
+  $('#sp').onchange=e=>{DB.settings.speak=e.target.checked;queueSave()};$('#rt').onchange=e=>{DB.settings.rate=+e.target.value;queueSave()};
+  $('#reload').onclick=()=>token?loadMemory():toast('Connect Drive first');
+  $('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,2)],{type:'application/json'}));a.download=FILE;a.click()}}};
+$('#main').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a,t=DB.tasks.find(x=>x.id===id);
+ if(a==='nedit'){editing=id;render();scrollTo(0,0)}
+ else if(a==='ndel'){deleteMemory('notes',id);render()}
+ else if(a==='tdone'){editMemory('tasks',id,{done:!t.done});render()}
+ else if(a==='tpri'){editMemory('tasks',id,{priority:{high:'medium',medium:'low',low:'high'}[t.priority]});render()}
+ else if(a==='tdel'){deleteMemory('tasks',id);render()}});
+function go(v){view=v;render()}
+function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+ $('#title').textContent=TITLES[view];$('#main').innerHTML=V[view]();if(bind[view])bind[view]();paintVoice()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+if(window.speechSynthesis)speechSynthesis.getVoices();
+setSync('none');render();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
